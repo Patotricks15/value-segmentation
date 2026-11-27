@@ -127,7 +127,54 @@ fig.savefig(FIGS / "lt05_segment_grid.png", dpi=120)
 plt.show()
 
 # %% [markdown]
-# ## 6. Save the reports
+# ## 6. Figures: outcomes by segment and by predicted-CLV decile
+#
+# Left: share of each segment that buys in the 2018 H1 holdout, against the overall rate.
+# Right: mean realised holdout revenue per predicted-CLV decile (decile 10 = highest predicted CLV).
+
+# %%
+order = list(profile["segment"])
+bought_rate = profile.set_index("segment").loc[order, "share_bought_in_holdout"] * 100
+rev_share = profile.set_index("segment").loc[order, "share_of_holdout_revenue"] * 100
+counts = profile.set_index("segment").loc[order, "customers"]
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+labels = [f"{name}\n(n={counts[name]:,})" for name in order]
+axes[0].bar(labels, bought_rate, color="steelblue")
+axes[0].axhline(bought.mean() * 100, color="k", lw=0.8, ls="--", label="all customers")
+axes[0].set_ylabel("% buying in H1 2018")
+axes[0].set_title("Holdout purchase rate by segment")
+axes[0].legend(fontsize=8)
+axes[1].bar(labels, rev_share, color="darkorange")
+axes[1].set_ylabel("% of H1 2018 revenue")
+axes[1].set_title("Share of holdout revenue by segment")
+for ax in axes:
+    ax.tick_params(axis="x", labelsize=8)
+fig.tight_layout()
+fig.savefig(FIGS / "lt05_segment_outcomes.png", dpi=120)
+plt.show()
+
+# %%
+deciles = pd.qcut(seg["pred_clv"].rank(method="first"), 10, labels=range(1, 11))
+by_decile = pd.DataFrame(
+    {"pred_clv": seg["pred_clv"], "realised": realised, "decile": deciles}
+).groupby("decile", observed=True).agg(mean_pred=("pred_clv", "mean"), mean_realised=("realised", "mean"))
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+x = by_decile.index.astype(int)
+ax.bar(x, by_decile["mean_realised"], color="steelblue", label="mean realised H1 2018 revenue")
+ax.plot(x, by_decile["mean_pred"], "o-", color="darkorange", label="mean predicted 6-month revenue")
+ax.set_xticks(x)
+ax.set_xlabel("predicted-CLV decile (1 = lowest, 10 = highest)")
+ax.set_ylabel("BRL per customer")
+ax.set_title(f"Predicted CLV vs realised holdout revenue (Spearman = {rho:.3f})")
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIGS / "lt05_clv_decile_check.png", dpi=120)
+plt.show()
+
+# %% [markdown]
+# ## 7. Save the reports
 #
 # No customer-level rows are written. Only aggregates are saved.
 

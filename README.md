@@ -39,6 +39,33 @@ Checks on the holdout:
 - Repeat buyers in 2017 are only **1.7%** of customers (710). Among them, the AUC of P(alive) is **0.675**, so there is some signal here.
 - P(alive) equals 1.0 for **98.3%** of customers. These are essentially one-time buyers, for whom BG/NBD cannot tell churn apart.
 
+## Key charts
+
+**Figure 1. The two-by-two grid.** Predicted 6-month revenue against the churn proxy, for a 5,000-customer sample,
+with the two medians as dashed lines.
+
+![Two-by-two segmentation grid](reports/figures/lt05_segment_grid.png)
+
+The churn axis is a vertical line at 0, because almost every customer has P(alive) = 1. The split is effectively a
+CLV median cut.
+
+**Figure 2. Holdout outcomes by segment.** Left: share of each segment that buys in H1 2018, against the all-customer
+rate (dashed). Right: each segment's share of H1 2018 revenue.
+
+![Holdout purchase rate and revenue share by segment](reports/figures/lt05_segment_outcomes.png)
+
+Stars and Growth buy at the same rate, about 1.1–1.3%, and split revenue almost evenly. Only "Loyal at risk" (6.3%)
+stands out, and it is 664 customers.
+
+**Figure 3. Predicted CLV against realised holdout revenue, by decile.** Customers are ranked into ten equal groups by
+predicted CLV. Bars show mean realised H1 2018 revenue, and the line shows mean predicted revenue.
+
+![Mean realised holdout revenue by predicted-CLV decile](reports/figures/lt05_clv_decile_check.png)
+
+The line rises but the bars do not follow it through the middle deciles. The top decile has the highest realised
+revenue (3.3 BRL against 4.0 predicted), but that is one group. The Spearman correlation of 0.022 means the ranking
+is not a reliable guide to who will spend.
+
 ## What this means
 
 1. **The churn axis is degenerate on Olist.** The median is 0, so "high churn" means "any repeat-buyer behaviour
@@ -91,3 +118,4 @@ make reproduce        # tests + executed notebook
   signal, so the model fits.
 - `notebooks/lt05_value_segmentation.py` (jupytext) and `.ipynb` (executed).
 - `reports/lt05_segment_profile.csv`, `reports/lt05_summary.json`: aggregates only. No customer-level rows.
+- `reports/figures/*.png`: the three charts in [Key charts](#key-charts), written by the notebook.

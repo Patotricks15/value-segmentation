@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
+    "scikit-learn==1.9.1",
     "jupytext==1.19.6",
     "nbconvert==7.17.2",
     "ipykernel==7.4.0",

@@ -7,3 +7,4 @@ data/*
 !data/README.md
 reports/figures/*
 !reports/figures/.gitkeep
+!reports/figures/*.png
